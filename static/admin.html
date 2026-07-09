@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Meterly — Ops Console</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Arial, sans-serif; max-width: 720px; margin: 40px auto; color: #1a1a1a; }
+  h1 { font-size: 20px; }
+  input, button { font-size: 14px; padding: 6px 10px; margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: left; border-bottom: 1px solid #ddd; padding: 6px 8px; font-size: 13px; }
+  .balance { font-size: 28px; font-weight: 600; margin: 8px 0; }
+  .row { display: flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+  <h1>Meterly — Ops Console</h1>
+
+  <div class="row">
+    <input id="accountId" placeholder="Account ID" style="flex:1" />
+    <button onclick="loadAccount()">Load</button>
+  </div>
+
+  <div class="balance" id="balance">—</div>
+
+  <h3>Ledger</h3>
+  <table id="ledgerTable">
+    <thead><tr><th>Bucket</th><th>Delta</th><th>Reason</th><th>When</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function loadAccount() {
+      const accountId = document.getElementById('accountId').value.trim();
+      if (!accountId) return;
+
+      const balanceRes = await fetch(`/accounts/${accountId}/balance`);
+      const balanceData = await balanceRes.json();
+      document.getElementById('balance').textContent = `${balanceData.balance} credits`;
+
+      const ledgerRes = await fetch(`/accounts/${accountId}/ledger`);
+      const entries = await ledgerRes.json();
+      const tbody = document.querySelector('#ledgerTable tbody');
+      tbody.innerHTML = '';
+      for (const e of entries) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${e.bucket_id.slice(0, 8)}</td><td>${e.delta}</td><td>${e.reason}</td><td>${e.created_at}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+  </script>
+</body>
+</html>
