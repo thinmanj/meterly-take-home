@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS usage_events (
     id TEXT PRIMARY KEY,
     account_id TEXT NOT NULL REFERENCES accounts(id),
     credits_requested REAL NOT NULL,
-    idempotency_key TEXT NOT NULL,
+    idempotency_key TEXT NOT NULL UNIQUE,
+    result TEXT,
     created_at TEXT NOT NULL
 );
 

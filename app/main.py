@@ -85,25 +85,17 @@ async def ingest_usage_event(req: UsageEventRequest):
     """
     conn = await db_module.get_db()
     try:
-        event_id = str(uuid.uuid4())
-        await conn.execute(
-            """
-            INSERT INTO usage_events (id, account_id, credits_requested, idempotency_key, created_at)
-            VALUES (?, ?, ?, ?, datetime('now'))
-            """,
-            (event_id, req.account_id, req.credits_requested, req.idempotency_key),
-        )
-        await conn.commit()
-
         try:
-            charged = await ledger.debit_credits(
-                conn, req.account_id, req.credits_requested, reason=f"usage_event:{event_id}"
+            result = await ledger.ingest_usage_event(
+                conn, req.account_id, req.credits_requested, req.idempotency_key
             )
         except InsufficientCreditsError as exc:
             raise HTTPException(status_code=402, detail=str(exc))
 
         return UsageEventResponse(
-            account_id=req.account_id, credits_debited=req.credits_requested, buckets_charged=charged
+            account_id=req.account_id,
+            credits_debited=result["credits_debited"],
+            buckets_charged=result["buckets_charged"],
         )
     finally:
         await conn.close()
