@@ -21,7 +21,6 @@ def iso_in(days: int) -> str:
     return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
 
 
-@pytest.mark.skip(reason="Not implemented yet — see TASK_ENGINEER_B.md Part 2")
 async def test_duplicate_usage_event_is_only_debited_once(client, db):
     account_id = await make_account(db)
     await ledger.add_bucket(db, account_id, "topup", 100, iso_in(30))
@@ -42,7 +41,6 @@ async def test_duplicate_usage_event_is_only_debited_once(client, db):
     assert remaining == 70, f"Expected 70 remaining after one 30-credit debit, got {remaining}"
 
 
-@pytest.mark.skip(reason="Not implemented yet — see TASK_ENGINEER_B.md Part 2")
 async def test_duplicate_event_that_spans_two_buckets_still_only_debited_once(client, db):
     account_id = await make_account(db)
     await ledger.add_bucket(db, account_id, "promo", 15, iso_in(5))
